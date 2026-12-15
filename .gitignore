@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+worklog/
+render/
+*.sf2
+*.mp4
+*.wav
+*.mp3
+*.flac
+merry_christmas_card.html
+christmas_tree_keyframes_preview.png
+_poster_tmp.jpg
+_ff2p_tmp*
+site/*.tmp
+site/*.partial.m4a

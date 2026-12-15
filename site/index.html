@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+        <meta name="theme-color" content="#040613" />
+        <title>星空圣诞树 · Merry Christmas</title>
+        <link rel="icon" href="data:," />
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                overflow: hidden;
+                background: #040613;
+                color: #fff2ce;
+                font-family: system-ui, sans-serif;
+            }
+            canvas {
+                position: fixed;
+                inset: 0;
+                display: block;
+                width: 100%;
+                height: 100%;
+                touch-action: none;
+                cursor: grab;
+            }
+            canvas:active {
+                cursor: grabbing;
+            }
+            #status {
+                position: fixed;
+                top: 48%;
+                width: 100%;
+                text-align: center;
+                letter-spacing: 0.18em;
+                font-size: 14px;
+            }
+            #greeting {
+                position: fixed;
+                bottom: max(4.6%, env(safe-area-inset-bottom));
+                width: 100%;
+                pointer-events: none;
+                text-align: center;
+                opacity: 0;
+                user-select: none;
+                text-shadow:
+                    0 2px 6px #010411,
+                    0 0 18px #07020b,
+                    0 0 32px #ffca6eaa;
+            }
+            h1 {
+                margin: 0;
+                font:
+                    italic 500 min(7.5vh, 8.9vw) Georgia,
+                    'Times New Roman',
+                    serif;
+                letter-spacing: .055em;
+                line-height: 1.08;
+                color: #fff0c3;
+            }
+            p {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: .95em;
+                margin: 1.15vh 0 0;
+                font:
+                    500 min(2.65vh, 3.65vw) 'Songti SC',
+                    SimSun,
+                    serif;
+                letter-spacing: .28em;
+                color: #ffdf9e;
+            }
+            p::before, p::after {
+                content: '';
+                width: min(6.7vw, 5.4em);
+                height: max(1px, .085vh);
+                background: linear-gradient(90deg, transparent, #eac988);
+            }
+            p::after {
+                transform: scaleX(-1);
+            }
+            nav {
+                position: fixed;
+                right: max(18px, env(safe-area-inset-right));
+                bottom: max(18px, env(safe-area-inset-bottom));
+                display: flex;
+                gap: 2px;
+                border: 1px solid #fff4da35;
+                border-radius: 30px;
+                background: #0709188c;
+                backdrop-filter: blur(12px);
+                padding: 3px;
+                opacity: 0;
+                transition: opacity 0.45s;
+                visibility: hidden;
+            }
+            .ready nav {
+                opacity: 0.88;
+                visibility: visible;
+            }
+            .idle nav:not(:hover):not(:focus-visible):not(:has(:focus-visible)) {
+                opacity: 0;
+            }
+            button {
+                background: transparent;
+                color: inherit;
+                border: 0;
+                border-radius: 50%;
+                width: 41px;
+                height: 41px;
+                padding: 11px;
+                cursor: pointer;
+            }
+            button:is(:hover, :focus-visible) {
+                background: #ffe3a72e;
+            }
+            svg {
+                width: 100%;
+                height: 100%;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.7;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            #sound[aria-pressed="true"] .muted,
+            #sound[aria-pressed="false"] .playing,
+            button:not(.paused) .play,
+            .paused .pause,
+            button:not(.expanded) .shrink,
+            .expanded .expand {
+                display: none;
+            }
+            @media (max-aspect-ratio: 1/1), (max-height: 520px) {
+                nav {
+                    top: max(12px, env(safe-area-inset-top));
+                    bottom: auto;
+                    right: max(12px, env(safe-area-inset-right));
+                }
+                #greeting {
+                    bottom: 11%;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <canvas aria-label="3D 星空圣诞树，可拖动旋转、双指或滚轮缩放、双击恢复视角"></canvas>
+        <div id="status" role="status">正在点亮星空…</div>
+        <div id="greeting">
+            <h1>Merry Christmas</h1>
+            <p>愿你圣诞快乐 · 星河长明</p>
+        </div>
+        <audio preload="auto"></audio>
+        <nav aria-label="动画控制">
+            <button id="sound" title="开启配乐" aria-label="开启配乐" aria-pressed="false" disabled>
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 9h4l5-4v14l-5-4H3z" />
+                    <path class="muted" d="m16 10 5 5m0-5-5 5" />
+                    <path class="playing" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" />
+                </svg>
+            </button>
+            <button id="replay" title="重新播放" aria-label="重新播放">
+                <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6" /></svg>
+            </button>
+            <button id="pause" title="暂停" aria-label="暂停">
+                <svg viewBox="0 0 24 24">
+                    <path class="pause" d="M8 5v14M16 5v14" stroke-width="3" />
+                    <path class="play" d="M6 4l13 8-13 8z" fill="currentColor" />
+                </svg>
+            </button>
+            <button id="fullscreen" title="全屏" aria-label="全屏">
+                <svg viewBox="0 0 24 24">
+                    <path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+                    <path class="shrink" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5" />
+                </svg>
+            </button>
+        </nav>
+        <script type="module" src="./main.js"></script>
+    </body>
+</html>
